@@ -1,0 +1,40 @@
+﻿اذاد محمد كمال عبدالحميد	الاسم
+2023170080	ID
+1	Section
+Scientific Computing	القسم
+
+
+Assignment Report
+
+
+Configuration & Reproducibility: Fixed random seeds (42) across Python, NumPy, and PyTorch (CUDA) for deterministic runs, and defined the training hyperparameters (128x128 resolution, 16-frame clips, batch size 6, 80 epochs, learning rate 2e-3, and weight decay 1e-3), The training was done on kaggle.com using T4 x2 GPU.
+
+Summary:
+    1. Dataset Parsing: Indexed all 36 training videos across the 6 action classes (jump, jumpInplace, jumpingjack, run, skip, walk) along with the 10 unlabeled test videos, extracting subject IDs (daria, denis, eli, ido, ira, lyova) from the training filenames.
+       
+    2. Optical Flow Extraction & Caching: Decoded raw .avi videos using PyAV, resized frames to 128x128, and computed dense optical flow (u, v) between consecutive frames using raft_small (an upgraded archi based on FlowNet). Clamped and normalized flow vectors by 3.0 and saved them to disk as float16 tensors to avoid recomputing flow each epoch.
+       
+    3. Clip Sampling, Augmentation & Feature Engineering: Uniformly sampled 16 flow frames per video (adding random temporal shifts of ±1 frame during training). Applied random horizontal flips and light Gaussian noise (0.005), then computed and concatenated a flow magnitude channel √(u2+ v2) to produce (3, 16, 128, 128) input tensors.
+       
+    4. 3D CNN Architecture (Trained from Scratch): Built CompactFlow3DCNN (19,582 parameters) with three Conv3d -> BatchNorm3d -> GELU -> MaxPool3d blocks (3 -> 8 -> 16 -> 32 channels), followed by AdaptiveMaxPool3d((2, 2, 2)), Dropout(0.3), and a linear classification layer without using pretrained weights.
+       
+    5. 6-Fold Leave-One-Subject-Out (LOSO) Training: Trained 6 independent models from scratch (holding out one actor per fold for validation and training on the remaining five) using CrossEntropyLoss (label_smoothing=0.05), AdamW, a CosineAnnealingLR scheduler, and horizontal-flip Test-Time Augmentation (TTA) during validation (66.67% mean LOSO accuracy; 83.33% peak fold accuracy).
+       
+    6. Test Set Ensemble Inference: Predicted labels for test1.avi through test10.avi by averaging softmax probabilities across all 6 fold models on both original and horizontally flipped clips.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+A screenshot containing for each test video name -> the predicted class.
+
+
