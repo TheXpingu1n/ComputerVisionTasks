@@ -64,7 +64,6 @@ Classes: `jump`, `jumpInplace`, `jumpingjack`, `run`, `skip`, `walk`.
 - `2023170080.ipynb` - notebook with saved outputs
 - `2023170080.pdf` - assignment report
 - `Assignment2Description.pdf` - original assignment specification
-- `Assignment2Dataset.zip` - compressed source dataset
 - `Assignment2Dataset/` - extracted train and test videos
 
 ### Run
